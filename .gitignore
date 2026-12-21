@@ -1,0 +1,5 @@
+build/
+.corral/
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,9 @@
+{
+  "packages": ["ponysql"],
+  "deps": [],
+  "info": {
+    "name": "ponysql",
+    "version": "0.1.0",
+    "license": "MIT"
+  }
+}

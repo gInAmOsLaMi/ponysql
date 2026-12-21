@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build + test (Debian 13, nightly 20261219)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install system build deps
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential clang git curl ca-certificates unzip \
+            libsqlite3-dev
+
+      - name: Install pinned ponyc (nightly 20261219)
+        # Same installer the fleet uses (gInAmOsLaMi/ponyup fork); the third
+        # argument of `ponyup update` pins the nightly build date.
+        run: |
+          sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/gInAmOsLaMi/ponyup/refs/heads/main/ponyup-init.sh)"
+          export PATH="$HOME/.local/share/ponyup/bin:$PATH"
+          ponyup update ponyc nightly 20261219
+          ponyup default x86_64-linux-debian13 2>/dev/null || true
+          echo "$HOME/.local/share/ponyup/bin" >> "$GITHUB_PATH"
+          ponyc --version
+
+      - name: Build + test
+        run: |
+          export PATH="$HOME/.local/share/ponyup/bin:$PATH"
+          ponyc -o build -b ponysql-test ponysql
+          ./build/ponysql-test

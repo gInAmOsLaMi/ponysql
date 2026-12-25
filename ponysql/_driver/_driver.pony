@@ -21,7 +21,7 @@ use "lib:sqlite3"
 // holding:
 //   ln -s /usr/lib/x86_64-linux-gnu/libsqlite3.so.0 <dir>/libsqlite3.so
 // See README "Linking".
-use "path:/home/pony/sqlite-link"
+use "path:/home/eplok/sqlite-link"
 
 // --- FFI declarations (implemented by sqlite_shim.c) ---
 
